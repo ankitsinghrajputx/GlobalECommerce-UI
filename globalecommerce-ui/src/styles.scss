@@ -1,0 +1,9 @@
+/* You can add global styles to this file, and also import other style files */
+
+// Bootstrap also defines a `.toast-container` class (position: absolute) which
+// collides with ngx-toastr's own container class name and wins on load order,
+// pinning toasts far below the viewport. Force the fixed overlay positioning back.
+.toast-container {
+  position: fixed !important;
+}
+

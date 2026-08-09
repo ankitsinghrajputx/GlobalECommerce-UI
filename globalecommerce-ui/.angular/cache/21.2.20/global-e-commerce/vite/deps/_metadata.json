@@ -1,0 +1,85 @@
+{
+  "hash": "b9dd0496",
+  "configHash": "b5ea8523",
+  "lockfileHash": "8256016c",
+  "browserHash": "2d40a070",
+  "optimized": {
+    "@angular/common/http": {
+      "src": "../../../../../../node_modules/@angular/common/fesm2022/http.mjs",
+      "file": "@angular_common_http.js",
+      "fileHash": "44135f70",
+      "needsInterop": false
+    },
+    "@angular/core": {
+      "src": "../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
+      "file": "@angular_core.js",
+      "fileHash": "f1346884",
+      "needsInterop": false
+    },
+    "@angular/platform-browser": {
+      "src": "../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
+      "file": "@angular_platform-browser.js",
+      "fileHash": "3340c691",
+      "needsInterop": false
+    },
+    "@angular/router": {
+      "src": "../../../../../../node_modules/@angular/router/fesm2022/router.mjs",
+      "file": "@angular_router.js",
+      "fileHash": "859d9d0e",
+      "needsInterop": false
+    },
+    "@angular/common": {
+      "src": "../../../../../../node_modules/@angular/common/fesm2022/common.mjs",
+      "file": "@angular_common.js",
+      "fileHash": "f68e7127",
+      "needsInterop": false
+    },
+    "@angular/forms": {
+      "src": "../../../../../../node_modules/@angular/forms/fesm2022/forms.mjs",
+      "file": "@angular_forms.js",
+      "fileHash": "227eadbc",
+      "needsInterop": false
+    },
+    "rxjs": {
+      "src": "../../../../../../node_modules/rxjs/dist/esm5/index.js",
+      "file": "rxjs.js",
+      "fileHash": "74e56fd3",
+      "needsInterop": false
+    },
+    "@angular/platform-browser/animations": {
+      "src": "../../../../../../node_modules/@angular/platform-browser/fesm2022/animations.mjs",
+      "file": "@angular_platform-browser_animations.js",
+      "fileHash": "11567931",
+      "needsInterop": false
+    },
+    "ngx-toastr": {
+      "src": "../../../../../../node_modules/ngx-toastr/fesm2022/ngx-toastr.mjs",
+      "file": "ngx-toastr.js",
+      "fileHash": "4f62279c",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "chunk-DCUG2ZZE": {
+      "file": "chunk-DCUG2ZZE.js"
+    },
+    "chunk-CBL5UMKZ": {
+      "file": "chunk-CBL5UMKZ.js"
+    },
+    "chunk-R7CLE5R5": {
+      "file": "chunk-R7CLE5R5.js"
+    },
+    "chunk-VZVBPZU7": {
+      "file": "chunk-VZVBPZU7.js"
+    },
+    "chunk-GVGJGIF7": {
+      "file": "chunk-GVGJGIF7.js"
+    },
+    "chunk-KD7MKTJ6": {
+      "file": "chunk-KD7MKTJ6.js"
+    },
+    "chunk-PJVWDKLX": {
+      "file": "chunk-PJVWDKLX.js"
+    }
+  }
+}
