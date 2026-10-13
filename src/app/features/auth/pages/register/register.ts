@@ -1,8 +1,10 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../../../core/services/auth.service';
+import { RouterLink } from '@angular/router';
+import { Store } from '@ngrx/store';
+import { AuthActions } from '../../../../core/store/auth/auth.actions';
+import { selectAuthError, selectAuthLoading } from '../../../../core/store/auth/auth.reducer';
 
 @Component({
   selector: 'app-register',
@@ -10,19 +12,24 @@ import { AuthService } from '../../../../core/services/auth.service';
   templateUrl: './register.html',
   styleUrl: './register.scss',
 })
-export class Register {
+export class Register implements OnInit {
+  private store = inject(Store);
+
   fullName = '';
   email = '';
   password = '';
   confirmPassword = '';
 
-  loading = signal(false);
-  errorMessage = signal<string | null>(null);
+  loading = this.store.selectSignal(selectAuthLoading);
 
-  constructor(
-    private authService: AuthService,
-    private router: Router
-  ) {}
+  /** Client-side validation error; server errors come from the store. */
+  private validationError = signal<string | null>(null);
+  private serverError = this.store.selectSignal(selectAuthError);
+  errorMessage = computed(() => this.validationError() || this.serverError());
+
+  ngOnInit(): void {
+    this.store.dispatch(AuthActions.clearError());
+  }
 
   submit(form: NgForm): void {
     if (form.invalid) {
@@ -31,36 +38,16 @@ export class Register {
     }
 
     if (this.password !== this.confirmPassword) {
-      this.errorMessage.set('Passwords do not match.');
+      this.validationError.set('Passwords do not match.');
       return;
     }
 
-    this.loading.set(true);
-    this.errorMessage.set(null);
+    this.validationError.set(null);
 
-    this.authService
-      .register({
-        fullName: this.fullName,
-        email: this.email,
-        password: this.password,
+    this.store.dispatch(
+      AuthActions.register({
+        request: { fullName: this.fullName, email: this.email, password: this.password },
       })
-      .subscribe({
-        next: () => {
-          this.loading.set(false);
-          this.router.navigateByUrl('/products');
-        },
-        error: (error) => {
-          this.loading.set(false);
-          const firstValidationError =
-            error?.error?.errors?.[0] || error?.error?.Errors?.[0];
-
-          this.errorMessage.set(
-            firstValidationError ||
-              error?.error?.message ||
-              error?.error?.Message ||
-              'Registration failed. Please try again.'
-          );
-        },
-      });
+    );
   }
 }

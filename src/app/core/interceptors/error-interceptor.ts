@@ -1,8 +1,10 @@
 import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Store } from '@ngrx/store';
 import { catchError, filter, switchMap, take, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
+import { AuthActions } from '../store/auth/auth.actions';
+import { selectRefreshToken } from '../store/auth/auth.reducer';
 
 function withToken(req: HttpRequest<unknown>, token: string) {
   return req.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
@@ -10,7 +12,7 @@ function withToken(req: HttpRequest<unknown>, token: string) {
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
-  const router = inject(Router);
+  const store = inject(Store);
 
   const isAuthEndpoint =
     req.url.includes('/auth/login') ||
@@ -24,9 +26,10 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         return throwError(() => error);
       }
 
-      if (!authService.refreshTokenValue) {
-        authService.logout();
-        router.navigate(['/login']);
+      const refreshToken = store.selectSignal(selectRefreshToken)();
+
+      if (!refreshToken) {
+        store.dispatch(AuthActions.logout());
         return throwError(() => error);
       }
 
@@ -42,16 +45,16 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       authService.isRefreshing = true;
       authService.refreshedToken$.next(null);
 
-      return authService.refreshAccessToken().pipe(
-        switchMap((newToken) => {
+      return authService.refreshAccessToken(refreshToken).pipe(
+        switchMap((auth) => {
           authService.isRefreshing = false;
-          authService.refreshedToken$.next(newToken);
-          return next(withToken(req, newToken));
+          store.dispatch(AuthActions.tokenRefreshed({ auth }));
+          authService.refreshedToken$.next(auth.token);
+          return next(withToken(req, auth.token));
         }),
         catchError((refreshError) => {
           authService.isRefreshing = false;
-          authService.logout();
-          router.navigate(['/login']);
+          store.dispatch(AuthActions.logout());
           return throwError(() => refreshError);
         })
       );

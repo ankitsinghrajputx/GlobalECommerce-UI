@@ -1,8 +1,10 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../../../core/services/auth.service';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Store } from '@ngrx/store';
+import { AuthActions } from '../../../../core/store/auth/auth.actions';
+import { selectAuthError, selectAuthLoading } from '../../../../core/store/auth/auth.reducer';
 
 @Component({
   selector: 'app-login',
@@ -10,18 +12,19 @@ import { AuthService } from '../../../../core/services/auth.service';
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
-export class Login {
+export class Login implements OnInit {
+  private store = inject(Store);
+  private route = inject(ActivatedRoute);
+
   email = '';
   password = '';
 
-  loading = signal(false);
-  errorMessage = signal<string | null>(null);
+  loading = this.store.selectSignal(selectAuthLoading);
+  errorMessage = this.store.selectSignal(selectAuthError);
 
-  constructor(
-    private authService: AuthService,
-    private router: Router,
-    private route: ActivatedRoute
-  ) {}
+  ngOnInit(): void {
+    this.store.dispatch(AuthActions.clearError());
+  }
 
   submit(form: NgForm): void {
     if (form.invalid) {
@@ -29,21 +32,10 @@ export class Login {
       return;
     }
 
-    this.loading.set(true);
-    this.errorMessage.set(null);
+    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/products';
 
-    this.authService.login({ email: this.email, password: this.password }).subscribe({
-      next: () => {
-        this.loading.set(false);
-        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/products';
-        this.router.navigateByUrl(returnUrl);
-      },
-      error: (error) => {
-        this.loading.set(false);
-        this.errorMessage.set(
-          error?.error?.message || error?.error?.Message || 'Invalid email or password.'
-        );
-      },
-    });
+    this.store.dispatch(
+      AuthActions.login({ request: { email: this.email, password: this.password }, returnUrl })
+    );
   }
 }

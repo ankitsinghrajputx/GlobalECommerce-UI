@@ -1,10 +1,10 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { AuthService } from '../services/auth.service';
+import { Store } from '@ngrx/store';
+import { selectToken } from '../store/auth/auth.reducer';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const authService = inject(AuthService);
-  const token = authService.token;
+  const token = inject(Store).selectSignal(selectToken)();
 
   if (!token) {
     return next(req);

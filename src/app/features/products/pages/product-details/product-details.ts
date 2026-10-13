@@ -1,8 +1,9 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Product } from '../../../models/product';
-import { ProductService } from '../../services/products';
+import { Store } from '@ngrx/store';
+import { ProductsActions } from '../../store/products.actions';
+import { productsFeature } from '../../store/products.reducer';
 
 @Component({
   selector: 'app-product-details',
@@ -11,35 +12,22 @@ import { ProductService } from '../../services/products';
   styleUrl: './product-details.scss',
 })
 export class ProductDetails implements OnInit {
-  product = signal<Product | null>(null);
-  loading = signal(false);
-  notFound = signal(false);
+  private store = inject(Store);
+  private route = inject(ActivatedRoute);
 
-  constructor(
-    private route: ActivatedRoute,
-    private productService: ProductService
-  ) {}
+  product = this.store.selectSignal(productsFeature.selectSelectedProduct);
+  loading = this.store.selectSignal(productsFeature.selectDetailsLoading);
+  notFound = this.store.selectSignal(productsFeature.selectDetailsNotFound);
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
 
     if (!id) {
-      this.notFound.set(true);
+      this.store.dispatch(ProductsActions.loadProductFailure({ error: 'Missing product id.' }));
       return;
     }
 
-    this.loading.set(true);
-
-    this.productService.getProduct(id).subscribe({
-      next: (response) => {
-        this.product.set(response.data);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.notFound.set(true);
-        this.loading.set(false);
-      },
-    });
+    this.store.dispatch(ProductsActions.loadProduct({ id }));
   }
 
   stockBadgeClass(stock: number): string {

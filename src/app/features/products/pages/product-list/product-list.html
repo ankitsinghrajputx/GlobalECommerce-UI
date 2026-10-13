@@ -17,7 +17,7 @@
           Add Product
         </button>
 
-        <div class="user-menu" *ngIf="authService.currentUser() as user">
+        <div class="user-menu" *ngIf="currentUser() as user">
           <div class="user-avatar">{{ user.fullName.charAt(0) }}</div>
           <div class="user-info">
             <div class="user-name">{{ user.fullName }}</div>
@@ -48,12 +48,12 @@
               type="text"
               class="search-input"
               placeholder="Search by name, SKU or description..."
-              [(ngModel)]="searchTerm"
-              (ngModelChange)="onSearch()"
+              [ngModel]="searchTerm()"
+              (ngModelChange)="onSearch($event)"
             />
 
             <button
-              *ngIf="searchTerm"
+              *ngIf="searchTerm()"
               type="button"
               class="btn-clear"
               aria-label="Clear search"
@@ -123,7 +123,7 @@
                   </svg>
                   <p class="fw-semibold mb-1 mt-3">No products found</p>
                   <p class="text-muted small mb-0">
-                    {{ searchTerm ? 'Try adjusting your search term.' : 'Add your first product to get started.' }}
+                    {{ searchTerm() ? 'Try adjusting your search term.' : 'Add your first product to get started.' }}
                   </p>
                 </div>
               </td>
@@ -237,19 +237,10 @@
   </div>
 
   <!-- Add Product Modal -->
-  <app-product-create
-    *ngIf="showAddModal()"
-    (closed)="closeAddModal()"
-    (created)="onProductCreated()"
-  ></app-product-create>
+  <app-product-create *ngIf="showAddModal()"></app-product-create>
 
   <!-- Edit Product Modal -->
-  <app-product-edit
-    *ngIf="editingProduct() as editing"
-    [product]="editing"
-    (closed)="closeEditModal()"
-    (updated)="onProductUpdated()"
-  ></app-product-edit>
+  <app-product-edit *ngIf="editingProduct() as editing" [product]="editing"></app-product-edit>
 
   <!-- Delete Confirmation -->
   <div class="modal-backdrop-custom" *ngIf="deletingProduct() as target" (click)="cancelDelete()">
