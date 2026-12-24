@@ -1,0 +1,15 @@
+@if (showImage()) {
+  <img [src]="resolvedSrc()" [alt]="name()" loading="lazy" decoding="async"
+       [class.loaded]="loadedSrc() === resolvedSrc()" (load)="loadedSrc.set(resolvedSrc())" (error)="onError()" />
+} @else {
+  <div class="placeholder"
+       [style.background]="'linear-gradient(135deg, ' + category().colors[0] + ', ' + category().colors[1] + ')'"
+       [style.color]="category().ink"
+       role="img"
+       [attr.aria-label]="name() + ' (no image)'">
+    <span class="placeholder-icon" [innerHTML]="iconSvg()"></span>
+    @if (!compact()) {
+      <span class="placeholder-label">{{ category().label }}</span>
+    }
+  </div>
+}

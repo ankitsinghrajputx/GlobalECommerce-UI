@@ -1,0 +1,101 @@
+<div class="shop-page">
+  <div class="container py-4 py-lg-5">
+
+    <a routerLink="/returns" class="back-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      All returns
+    </a>
+
+    @if (loading()) {
+      <div class="loading-state"><div class="spinner-border" role="status"></div></div>
+    } @else if (notFound() || !returnRequest()) {
+      <div class="card-surface"><div class="empty-state"><p class="empty-title">Return not found</p></div></div>
+    } @else {
+      @let r = returnRequest()!;
+
+      @if (justRequested && r.status === 'Requested') {
+        <div class="alert-success mb-4 slide-down">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle class="draw-check" pathLength="1" cx="12" cy="12" r="10"></circle>
+            <polyline class="draw-check tick-delay" pathLength="1" points="16.5 9 10.5 15 7.5 12"></polyline>
+          </svg>
+          <div>
+            <p class="alert-title">Return requested</p>
+            <p class="alert-text">We'll review it shortly and schedule a pickup. You'll get {{ r.refundAmount | currency:'INR':'symbol':'1.2-2' }} back once the items are collected.</p>
+          </div>
+        </div>
+      }
+
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4 fade-up">
+        <div>
+          <h1 class="page-title mono">{{ r.returnNumber }}</h1>
+          <p class="page-subtitle">
+            For order <a [routerLink]="['/orders', r.orderId]" class="inline-link">{{ r.orderNumber }}</a>
+            · requested {{ r.createdOn | date:'d MMM yyyy' }}
+          </p>
+        </div>
+        <span class="return-pill" [attr.data-status]="r.status">{{ statusLabel(r.status) }}</span>
+      </div>
+
+      <section class="card-surface tracker mb-4 fade-up">
+        <app-status-timeline [steps]="timeline()"></app-status-timeline>
+        @if (r.status === 'PickedUp' && r.refundFailureReason) {
+          <p class="tracker-note warn">Your refund is being retried: {{ r.refundFailureReason }}</p>
+        } @else if (r.status === 'Approved') {
+          <p class="tracker-note">A courier will pick up the items from your address. Please keep them packed with any tags.</p>
+        }
+      </section>
+
+      <div class="row g-4">
+        <div class="col-12 col-lg-8">
+          <div class="card-surface fade-up">
+            <div class="card-header-row">
+              <h2 class="card-title">Items being returned ({{ r.totalQuantity }})</h2>
+            </div>
+            @for (item of r.items; track item.orderItemId) {
+              <div class="line-item">
+                <div class="product-avatar"><app-product-image [src]="item.imageUrl" [name]="item.productName" [compact]="true"></app-product-image></div>
+                <div class="line-info">
+                  <span class="line-name">{{ item.productName }}</span>
+                  <div class="line-meta"><span>{{ item.quantity }} × {{ item.unitPrice | currency:'INR':'symbol':'1.2-2' }}</span></div>
+                </div>
+                <div class="line-total">{{ item.lineRefund | currency:'INR':'symbol':'1.2-2' }}</div>
+              </div>
+            }
+            <div class="reason-box">
+              <span class="reason-label">Reason</span>
+              <span class="reason-text">{{ reasonLabel(r.reason) }}</span>
+              @if (r.comments) {
+                <p class="reason-comments">“{{ r.comments }}”</p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-4 d-flex flex-column gap-4">
+          <div class="card-surface summary-card fade-up">
+            <h2 class="card-title mb-3">Refund</h2>
+            <div class="summary-row total"><span>Amount</span><span>{{ r.refundAmount | currency:'INR':'symbol':'1.2-2' }}</span></div>
+            <p class="meta">To <strong>{{ r.refundDestination }}</strong></p>
+            @if (r.refundReference) {
+              <p class="meta">Refund ID <code>{{ r.refundReference }}</code> · {{ r.refundedOn | date:'d MMM yyyy' }}</p>
+            }
+          </div>
+
+          @if (r.pickupAddress; as a) {
+            <div class="card-surface summary-card fade-up">
+              <h2 class="card-title mb-2">Pickup Address</h2>
+              <p class="meta"><strong>{{ a.fullName }}</strong><br />{{ a.line1 }}@if (a.line2) {, {{ a.line2 }}}<br />{{ a.city }}, {{ a.state }} - {{ a.postalCode }}<br />Phone: {{ a.phone }}</p>
+            </div>
+          }
+
+          @if (r.status === 'Requested') {
+            <button type="button" class="btn-secondary-custom btn-block" (click)="cancel(r)" [disabled]="cancelling()">
+              {{ cancelling() ? 'Cancelling...' : 'Cancel return request' }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>

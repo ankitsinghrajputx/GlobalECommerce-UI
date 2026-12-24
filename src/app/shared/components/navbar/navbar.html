@@ -1,1 +1,52 @@
-<p>navbar works!</p>
+<header class="app-navbar">
+  <div class="container nav-inner">
+
+    <a routerLink="/products" class="brand">
+      <span class="brand-mark">GE</span>
+      <span class="brand-title">GlobalECommerce</span>
+    </a>
+
+    <nav class="nav-links">
+      <a routerLink="/products" routerLinkActive="active" class="nav-link-custom">Products</a>
+      <a routerLink="/orders" routerLinkActive="active" class="nav-link-custom">My Orders</a>
+      <a routerLink="/returns" routerLinkActive="active" class="nav-link-custom">Returns</a>
+      @if (isAdmin()) {
+        <span class="nav-divider" aria-hidden="true"></span>
+        <a routerLink="/admin/orders" routerLinkActive="active" class="nav-link-custom admin-link">Manage Orders</a>
+        <a routerLink="/admin/returns" routerLinkActive="active" class="nav-link-custom admin-link">Manage Returns</a>
+      }
+    </nav>
+
+    <div class="nav-actions">
+      <a routerLink="/cart" routerLinkActive="active" class="cart-link" [class.bump]="bump()" data-cart-target
+         title="View cart" aria-label="View cart">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        @if (cartCount() > 0) {
+          <span class="cart-badge">{{ cartCount() > 99 ? '99+' : cartCount() }}</span>
+        }
+      </a>
+
+      @if (user(); as user) {
+        <div class="user-menu">
+          <div class="user-avatar">{{ user.fullName.charAt(0) }}</div>
+          <div class="user-info">
+            <div class="user-name">{{ user.fullName }}</div>
+            <div class="user-email">{{ user.email }}</div>
+          </div>
+          <button class="btn-logout" type="button" title="Log out" (click)="logout()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+      }
+    </div>
+
+  </div>
+</header>

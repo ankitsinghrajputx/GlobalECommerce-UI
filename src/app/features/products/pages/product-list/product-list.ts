@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, computed, inject } from '@angular/core';
 import { Product } from '../../../models/product';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -6,14 +6,17 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { ProductCreate } from '../product-create/product-create';
 import { ProductEdit } from '../product-edit/product-edit';
-import { AuthActions } from '../../../../core/store/auth/auth.actions';
-import { selectUser } from '../../../../core/store/auth/auth.reducer';
+import { ProductImage } from '../../../../shared/components/product-image/product-image';
+import { productBrand } from '../../../../shared/utils/product-category';
+import { CartFeedbackService } from '../../../../shared/services/cart-feedback.service';
+import { CartActions } from '../../../cart/store/cart.actions';
+import { cartFeature } from '../../../cart/store/cart.reducer';
 import { ProductsActions } from '../../store/products.actions';
 import { productsFeature } from '../../store/products.reducer';
 
 @Component({
   selector: 'app-product-list',
-  imports: [CommonModule, FormsModule, RouterLink, ProductCreate, ProductEdit],
+  imports: [CommonModule, FormsModule, RouterLink, ProductCreate, ProductEdit, ProductImage],
   templateUrl: './product-list.html',
   styleUrl: './product-list.scss',
 })
@@ -21,8 +24,9 @@ export class ProductList implements OnInit {
   private store = inject(Store);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private cartFeedback = inject(CartFeedbackService);
 
-  currentUser = this.store.selectSignal(selectUser);
+  private cartPendingIds = this.store.selectSignal(cartFeature.selectPendingProductIds);
 
   products = this.store.selectSignal(productsFeature.selectItems);
   searchTerm = this.store.selectSignal(productsFeature.selectSearchTerm);
@@ -43,9 +47,10 @@ export class ProductList implements OnInit {
   deleting = this.store.selectSignal(productsFeature.selectDeleting);
   deleteError = this.store.selectSignal(productsFeature.selectDeleteError);
 
-  logout(): void {
-    this.store.dispatch(AuthActions.logout());
-  }
+  /** Placeholder cards shown while a page loads (one per expected product). */
+  skeletons = computed(() => Array.from({ length: Math.min(this.pageSize(), 12) }, (_, i) => i));
+
+  readonly brand = productBrand;
 
   ngOnInit(): void {
     this.store.dispatch(ProductsActions.enterListPage());
@@ -78,10 +83,30 @@ export class ProductList implements OnInit {
     this.goToPage(this.pageNumber() + 1);
   }
 
-  stockBadgeClass(stock: number): string {
-    if (stock <= 0) return 'stock-out';
-    if (stock <= 10) return 'stock-low';
-    return 'stock-ok';
+  // Purchase
+
+  canPurchase(product: Product): boolean {
+    return product.isActive && product.stock > 0;
+  }
+
+  isAddingToCart(productId: string): boolean {
+    return this.cartPendingIds().includes(productId);
+  }
+
+  justAdded(productId: string): boolean {
+    return this.cartFeedback.isJustAdded(productId);
+  }
+
+  /** `image` is the card's photo — it flies into the cart icon once the add succeeds. */
+  addToCart(product: Product, image?: Element): void {
+    this.cartFeedback.trackSource(product.id, image);
+    this.store.dispatch(
+      CartActions.addItem({ productId: product.id, productName: product.name, quantity: 1 })
+    );
+  }
+
+  buyNow(product: Product): void {
+    this.router.navigate(['/checkout'], { queryParams: { buyNow: product.id, qty: 1 } });
   }
 
   // Add product

@@ -1,0 +1,134 @@
+<div class="payment-options" role="radiogroup" aria-label="Payment method">
+  @for (option of options(); track option.method) {
+    <div class="payment-option" [class.selected]="method() === option.method" [class.disabled]="disabled()">
+      <div class="option-header"
+           role="radio"
+           tabindex="0"
+           [attr.aria-checked]="method() === option.method"
+           (click)="select(option.method)"
+           (keydown.enter)="select(option.method)"
+           (keydown.space)="select(option.method); $event.preventDefault()">
+        <span class="radio-dot" aria-hidden="true"></span>
+        <span class="option-icon" [attr.data-method]="option.method" aria-hidden="true">
+          @switch (option.method) {
+            @case ('Upi') {
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+            }
+            @case ('Card') {
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+            }
+            @case ('NetBanking') {
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M5 21V10"></path><path d="M19 21V10"></path><path d="M9 21V10"></path><path d="M15 21V10"></path><path d="M12 3 2 8h20z"></path></svg>
+            }
+            @default {
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 12h.01M18 12h.01"></path></svg>
+            }
+          }
+        </span>
+        <span class="option-text">
+          <span class="option-title">{{ option.title }}</span>
+          <span class="option-subtitle">{{ option.subtitle }}</span>
+        </span>
+      </div>
+
+      @if (method() === option.method) {
+        <div class="option-body" animate.enter="slide-down">
+          @switch (option.method) {
+            @case ('Upi') {
+              <label class="field">
+                <span>UPI ID</span>
+                <input class="form-control-custom" placeholder="yourname@okaxis" autocomplete="off"
+                       [ngModel]="upiId()" (ngModelChange)="upiId.set($event)" (blur)="touch('upi')"
+                       [disabled]="disabled()" />
+                @if (showError('upi', upiError())) {
+                  <span class="field-error" animate.enter="slide-down">{{ upiError() }}</span>
+                }
+              </label>
+              <p class="option-note">You'll approve the payment request in your UPI app.</p>
+            }
+
+            @case ('Card') {
+              <div class="card-grid">
+                <label class="field span-2">
+                  <span>Card number</span>
+                  <div class="card-number-wrap">
+                    <input class="form-control-custom" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456"
+                           [ngModel]="cardNumber()" (ngModelChange)="onCardNumberInput($event)" (blur)="touch('number')"
+                           [disabled]="disabled()" />
+                    @if (cardNetwork(); as network) {
+                      <span class="network-badge">{{ network }}</span>
+                    }
+                  </div>
+                  @if (showError('number', cardNumberError())) {
+                    <span class="field-error" animate.enter="slide-down">{{ cardNumberError() }}</span>
+                  }
+                </label>
+
+                <label class="field span-2">
+                  <span>Name on card</span>
+                  <input class="form-control-custom" autocomplete="cc-name"
+                         [ngModel]="cardName()" (ngModelChange)="cardName.set($event)" (blur)="touch('name')"
+                         [disabled]="disabled()" />
+                  @if (showError('name', cardNameError())) {
+                    <span class="field-error" animate.enter="slide-down">{{ cardNameError() }}</span>
+                  }
+                </label>
+
+                <label class="field">
+                  <span>Expiry</span>
+                  <input class="form-control-custom" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY"
+                         [ngModel]="cardExpiry()" (ngModelChange)="onExpiryInput($event)" (blur)="touch('expiry')"
+                         [disabled]="disabled()" />
+                  @if (showError('expiry', cardExpiryError())) {
+                    <span class="field-error" animate.enter="slide-down">{{ cardExpiryError() }}</span>
+                  }
+                </label>
+
+                <label class="field">
+                  <span>CVV</span>
+                  <input class="form-control-custom" type="password" inputmode="numeric" autocomplete="cc-csc" placeholder="•••"
+                         [ngModel]="cardCvv()" (ngModelChange)="onCvvInput($event)" (blur)="touch('cvv')"
+                         [disabled]="disabled()" />
+                  @if (showError('cvv', cardCvvError())) {
+                    <span class="field-error" animate.enter="slide-down">{{ cardCvvError() }}</span>
+                  }
+                </label>
+              </div>
+              <p class="option-note">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                Your card number and CVV are never stored.
+              </p>
+            }
+
+            @case ('NetBanking') {
+              <label class="field">
+                <span>Bank</span>
+                <select class="form-control-custom" [ngModel]="bankCode()" (ngModelChange)="bankCode.set($event); touch('bank')"
+                        [disabled]="disabled()">
+                  <option value="" disabled>Select your bank</option>
+                  @for (bank of banks; track bank.code) {
+                    <option [value]="bank.code">{{ bank.name }}</option>
+                  }
+                </select>
+                @if (showError('bank', bankError())) {
+                  <span class="field-error" animate.enter="slide-down">{{ bankError() }}</span>
+                }
+              </label>
+              <p class="option-note">You'll be redirected to your bank to authorise the payment.</p>
+            }
+
+            @default {
+              <p class="option-note">Pay in cash (or by UPI to the delivery agent) when your order arrives.</p>
+            }
+          }
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<p class="test-mode-hint">
+  <strong>Test mode</strong> — no real money is charged. To simulate a decline use UPI <code>fail&#64;upi</code>,
+  a card ending in <code>0002</code> (e.g. <code>4000 0000 0000 0002</code>), or Punjab National Bank.
+  Any other valid details are approved, e.g. card <code>4242 4242 4242 4242</code>.
+</p>

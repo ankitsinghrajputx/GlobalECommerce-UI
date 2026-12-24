@@ -4,34 +4,17 @@
     <!-- Page Header -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
       <div>
-        <h1 class="page-title">Product Management</h1>
-        <p class="page-subtitle">Manage your catalog, track stock levels and pricing at a glance.</p>
+        <h1 class="page-title">Shop Products</h1>
+        <p class="page-subtitle">Discover great deals across electronics, fashion, home and more.</p>
       </div>
 
-      <div class="d-flex align-items-center gap-3">
-        <button class="btn btn-primary btn-add" type="button" (click)="openAddModal()">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          Add Product
-        </button>
-
-        <div class="user-menu" *ngIf="currentUser() as user">
-          <div class="user-avatar">{{ user.fullName.charAt(0) }}</div>
-          <div class="user-info">
-            <div class="user-name">{{ user.fullName }}</div>
-            <div class="user-email">{{ user.email }}</div>
-          </div>
-          <button class="btn-logout" type="button" title="Log out" (click)="logout()">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-              <polyline points="16 17 21 12 16 7"></polyline>
-              <line x1="21" y1="12" x2="9" y2="12"></line>
-            </svg>
-          </button>
-        </div>
-      </div>
+      <button class="btn btn-primary btn-add" type="button" (click)="openAddModal()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Add Product
+      </button>
     </div>
 
     <!-- Toolbar -->
@@ -47,235 +30,231 @@
             <input
               type="text"
               class="search-input"
-              placeholder="Search by name, SKU or description..."
+              placeholder="Search for products, brands and more"
               [ngModel]="searchTerm()"
               (ngModelChange)="onSearch($event)"
             />
 
-            <button
-              *ngIf="searchTerm()"
-              type="button"
-              class="btn-clear"
-              aria-label="Clear search"
-              (click)="clearSearch()"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-            </button>
+            @if (searchTerm()) {
+              <button type="button" class="btn-clear" aria-label="Clear search" (click)="clearSearch()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            }
           </div>
         </div>
 
-        <div class="col-12 col-lg-7 d-flex flex-wrap justify-content-lg-end align-items-center gap-3">
+        <div class="col-12 col-md-6 col-lg-7 d-flex flex-wrap justify-content-md-end align-items-center gap-3">
           <span class="results-badge">
-            <ng-container *ngIf="totalCount() > 0; else noResults">
+            @if (totalCount() > 0) {
               Showing <strong>{{ rangeStart() }}-{{ rangeEnd() }}</strong> of {{ totalCount() }} products
-            </ng-container>
-            <ng-template #noResults>No products found</ng-template>
+            } @else {
+              No products found
+            }
           </span>
 
           <select
             class="page-size-select"
             [ngModel]="pageSize()"
             (ngModelChange)="changePageSize($event)"
-            aria-label="Rows per page"
+            aria-label="Products per page"
           >
-            <option [ngValue]="10">10 / page</option>
-            <option [ngValue]="25">25 / page</option>
-            <option [ngValue]="50">50 / page</option>
+            <option [ngValue]="12">12 / page</option>
+            <option [ngValue]="24">24 / page</option>
+            <option [ngValue]="48">48 / page</option>
           </select>
         </div>
       </div>
     </div>
 
-    <!-- Loading -->
-    <div *ngIf="loading()" class="loading-state">
-      <div class="spinner-border" role="status"></div>
-      <p class="mt-3 text-muted mb-0">Loading products...</p>
-    </div>
+    @if (loading()) {
+      <!-- Skeleton cards while loading -->
+      <div class="product-grid" aria-busy="true">
+        @for (i of skeletons(); track i) {
+          <div class="product-card skeleton">
+            <div class="card-media shimmer"></div>
+            <div class="card-body-custom">
+              <div class="shimmer line short"></div>
+              <div class="shimmer line"></div>
+              <div class="shimmer line medium"></div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (products().length === 0) {
+      <div class="empty-card">
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <p class="empty-title">No products found</p>
+        <p class="empty-text">
+          {{ searchTerm() ? 'Try a different search term or check the spelling.' : 'Add your first product to get started.' }}
+        </p>
+      </div>
+    } @else {
+      <!-- Product Cards -->
+      <div class="product-grid">
+        @for (product of products(); track product.id) {
+          <article class="product-card stagger-item" [style.--i]="$index" [class.is-unavailable]="!canPurchase(product)">
 
-    <!-- Product Table -->
-    <div class="table-card" *ngIf="!loading()">
-      <div class="table-responsive">
-        <table class="table products-table align-middle mb-0">
+            <a class="card-media" #media [routerLink]="['/products', product.id]" [attr.aria-label]="product.name">
+              <app-product-image [src]="product.imageUrl" [name]="product.name"></app-product-image>
 
-          <thead>
-            <tr>
-              <th>Product</th>
-              <th>SKU</th>
-              <th class="text-end">Price</th>
-              <th class="text-center">Stock</th>
-              <th class="text-center">Actions</th>
-            </tr>
-          </thead>
+              @if (!product.isActive) {
+                <span class="media-ribbon ribbon-muted">Unavailable</span>
+              } @else if (product.stock <= 0) {
+                <span class="media-ribbon ribbon-danger">Out of stock</span>
+              } @else if (product.stock <= 10) {
+                <span class="media-ribbon ribbon-warning">Only {{ product.stock }} left</span>
+              }
+            </a>
 
-          <tbody>
+            <!-- Catalog admin actions -->
+            <div class="admin-actions">
+              <button type="button" class="admin-btn" title="Edit product" aria-label="Edit product" (click)="openEditModal(product)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+              </button>
+              <button type="button" class="admin-btn admin-btn-danger" title="Delete product" aria-label="Delete product" (click)="confirmDelete(product)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                </svg>
+              </button>
+            </div>
 
-            <!-- No Records -->
-            <tr *ngIf="products().length === 0">
-              <td colspan="5" class="border-0">
-                <div class="empty-state">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 8v13H3V8"></path>
-                    <path d="M1 3h22v5H1z"></path>
-                    <line x1="10" y1="12" x2="14" y2="12"></line>
-                  </svg>
-                  <p class="fw-semibold mb-1 mt-3">No products found</p>
-                  <p class="text-muted small mb-0">
-                    {{ searchTerm() ? 'Try adjusting your search term.' : 'Add your first product to get started.' }}
-                  </p>
-                </div>
-              </td>
-            </tr>
+            <div class="card-body-custom">
+              <span class="card-brand">{{ brand(product.name) }}</span>
+              <a class="card-title-link" [routerLink]="['/products', product.id]" [title]="product.name">{{ product.name }}</a>
+              <p class="card-description" [title]="product.description">{{ product.description }}</p>
 
-            <!-- Product Rows -->
-            <tr *ngFor="let product of products()">
+              <div class="card-price-row">
+                <span class="card-price">{{ product.price | currency:'INR':'symbol':'1.0-0' }}</span>
+                @if (canPurchase(product)) {
+                  <span class="card-delivery">Free delivery</span>
+                }
+              </div>
 
-              <td>
-                <a class="d-flex align-items-center gap-3 row-link" [routerLink]="['/products', product.id]">
-                  <div class="product-avatar">{{ product.name.charAt(0) }}</div>
-                  <div class="min-w-0">
-                    <div class="fw-semibold product-name">{{ product.name }}</div>
-                    <div class="text-muted small product-description">{{ product.description }}</div>
-                  </div>
-                </a>
-              </td>
-
-              <td>
-                <span class="sku-chip">{{ product.sku }}</span>
-              </td>
-
-              <td class="text-end fw-semibold price-cell">
-                {{ product.price | currency:'INR':'symbol':'1.2-2' }}
-              </td>
-
-              <td class="text-center">
-                <span class="stock-badge" [ngClass]="stockBadgeClass(product.stock)">
-                  <span class="stock-dot"></span>
-                  {{ product.stock }}
-                </span>
-              </td>
-
-              <td class="text-center">
-                <a class="btn-icon btn-icon-view" title="View product" [routerLink]="['/products', product.id]">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                  </svg>
-                </a>
-
-                <button class="btn-icon btn-icon-edit" title="Edit product" type="button" (click)="openEditModal(product)">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                  </svg>
+              <div class="card-actions">
+                <button type="button" class="btn-cart"
+                        [class.is-added]="justAdded(product.id)"
+                        [disabled]="!canPurchase(product) || isAddingToCart(product.id)"
+                        (click)="addToCart(product, media)">
+                  @if (isAddingToCart(product.id)) {
+                    <span class="spinner-border spinner-border-sm"></span>
+                    Adding
+                  } @else if (justAdded(product.id)) {
+                    <svg class="added-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline class="draw-check" pathLength="1" points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    Added
+                  } @else {
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="9" cy="21" r="1"></circle>
+                      <circle cx="20" cy="21" r="1"></circle>
+                      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    Add to Cart
+                  }
                 </button>
-
-                <button class="btn-icon btn-icon-delete" title="Delete product" type="button" (click)="confirmDelete(product)">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                    <path d="M10 11v6"></path>
-                    <path d="M14 11v6"></path>
-                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                <button type="button" class="btn-buy" [disabled]="!canPurchase(product)" (click)="buyNow(product)">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                   </svg>
+                  Buy Now
                 </button>
-              </td>
+              </div>
+            </div>
 
-            </tr>
-
-          </tbody>
-
-        </table>
+          </article>
+        }
       </div>
 
       <!-- Pagination -->
-      <div class="pagination-bar" *ngIf="totalCount() > 0">
-        <span class="pagination-summary">
-          Page <strong>{{ pageNumber() }}</strong> of {{ totalPages() }}
-        </span>
+      @if (totalPages() > 1) {
+        <div class="pagination-bar">
+          <span class="pagination-summary">
+            Page <strong>{{ pageNumber() }}</strong> of {{ totalPages() }}
+          </span>
 
-        <div class="pagination-controls">
-          <button
-            type="button"
-            class="page-btn"
-            [disabled]="pageNumber() === 1"
-            (click)="previousPage()"
-            aria-label="Previous page"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="15 18 9 12 15 6"></polyline>
-            </svg>
-          </button>
+          <div class="pagination-controls">
+            <button type="button" class="page-btn" [disabled]="pageNumber() === 1" (click)="previousPage()" aria-label="Previous page">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
 
-          <button
-            *ngFor="let page of pageNumbers()"
-            type="button"
-            class="page-btn"
-            [class.active]="page === pageNumber()"
-            (click)="goToPage(page)"
-          >
-            {{ page }}
-          </button>
+            @for (page of pageNumbers(); track page) {
+              <button type="button" class="page-btn" [class.active]="page === pageNumber()" (click)="goToPage(page)">
+                {{ page }}
+              </button>
+            }
 
-          <button
-            type="button"
-            class="page-btn"
-            [disabled]="pageNumber() === totalPages()"
-            (click)="nextPage()"
-            aria-label="Next page"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </button>
+            <button type="button" class="page-btn" [disabled]="pageNumber() === totalPages()" (click)="nextPage()" aria-label="Next page">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
         </div>
-      </div>
-    </div>
+      }
+    }
 
   </div>
 
   <!-- Add Product Modal -->
-  <app-product-create *ngIf="showAddModal()"></app-product-create>
+  @if (showAddModal()) {
+    <app-product-create animate.leave="fade-out"></app-product-create>
+  }
 
   <!-- Edit Product Modal -->
-  <app-product-edit *ngIf="editingProduct() as editing" [product]="editing"></app-product-edit>
+  @if (editingProduct(); as editing) {
+    <app-product-edit animate.leave="fade-out" [product]="editing"></app-product-edit>
+  }
 
   <!-- Delete Confirmation -->
-  <div class="modal-backdrop-custom" *ngIf="deletingProduct() as target" (click)="cancelDelete()">
-    <div class="modal-dialog-custom confirm-dialog" (click)="$event.stopPropagation()">
+  @if (deletingProduct(); as target) {
+    <div class="modal-backdrop-custom" animate.leave="fade-out" (click)="cancelDelete()">
+      <div class="modal-dialog-custom confirm-dialog" (click)="$event.stopPropagation()">
 
-      <div class="confirm-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="3 6 5 6 21 6"></polyline>
-          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-          <path d="M10 11v6"></path>
-          <path d="M14 11v6"></path>
-          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-        </svg>
+        <div class="confirm-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+          </svg>
+        </div>
+
+        <h2 class="modal-title-custom text-center">Delete Product</h2>
+        <p class="modal-subtitle-custom text-center">
+          Are you sure you want to delete <strong>{{ target.name }}</strong>? This action cannot be undone.
+        </p>
+
+        @if (deleteError()) {
+          <div class="alert-error" animate.enter="shake">{{ deleteError() }}</div>
+        }
+
+        <div class="modal-footer-custom justify-content-center">
+          <button type="button" class="btn-secondary-custom" (click)="cancelDelete()" [disabled]="deleting()">
+            Cancel
+          </button>
+
+          <button type="button" class="btn-danger-custom" (click)="deleteConfirmed()" [disabled]="deleting()">
+            @if (deleting()) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            {{ deleting() ? 'Deleting...' : 'Delete Product' }}
+          </button>
+        </div>
+
       </div>
-
-      <h2 class="modal-title-custom text-center">Delete Product</h2>
-      <p class="modal-subtitle-custom text-center">
-        Are you sure you want to delete <strong>{{ target.name }}</strong>? This action cannot be undone.
-      </p>
-
-      <div class="alert-error" *ngIf="deleteError()">
-        {{ deleteError() }}
-      </div>
-
-      <div class="modal-footer-custom justify-content-center">
-        <button type="button" class="btn-secondary-custom" (click)="cancelDelete()" [disabled]="deleting()">
-          Cancel
-        </button>
-
-        <button type="button" class="btn-danger-custom" (click)="deleteConfirmed()" [disabled]="deleting()">
-          <span class="spinner-border spinner-border-sm me-2" *ngIf="deleting()"></span>
-          {{ deleting() ? 'Deleting...' : 'Delete Product' }}
-        </button>
-      </div>
-
     </div>
-  </div>
+  }
 </div>

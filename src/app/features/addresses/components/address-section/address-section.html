@@ -1,0 +1,95 @@
+<section class="address-section">
+  <div class="section-header">
+    <span class="step-badge">1</span>
+    <h2 class="section-title">Delivery Address</h2>
+  </div>
+
+  @if (!loaded() && loadError()) {
+    <div class="alert-error">
+      {{ loadError() }}
+      <button type="button" class="link-btn" (click)="retry()">Try again</button>
+    </div>
+  } @else if (!loaded()) {
+    <div class="loading-row">
+      <span class="spinner-border spinner-border-sm"></span>
+      Loading your saved addresses...
+    </div>
+  } @else if (showAddForm()) {
+    <div class="form-panel" animate.enter="slide-down">
+      <h3 class="form-title">{{ addresses().length ? 'Add a new address' : 'Where should we deliver?' }}</h3>
+      <app-address-form
+        [saving]="saving()"
+        [error]="formError()"
+        [cancellable]="addresses().length > 0"
+        (save)="saveNew($event)"
+        (cancel)="cancelForm()"
+      ></app-address-form>
+    </div>
+  } @else {
+    <div class="address-list" role="radiogroup" aria-label="Saved addresses">
+      @for (address of addresses(); track address.id) {
+        @if (editing()?.id === address.id) {
+          <div class="form-panel" animate.enter="slide-down">
+            <h3 class="form-title">Edit address</h3>
+            <app-address-form
+              [address]="address"
+              [saving]="saving()"
+              [error]="formError()"
+              (save)="saveEdit(address.id, $event)"
+              (cancel)="cancelForm()"
+            ></app-address-form>
+          </div>
+        } @else {
+          <div class="address-card stagger-item" [style.--i]="$index"
+               role="radio"
+               tabindex="0"
+               [attr.aria-checked]="selectedId() === address.id"
+               [class.selected]="selectedId() === address.id"
+               [class.is-deleting]="deletingId() === address.id"
+               (click)="select(address)"
+               (keydown.enter)="select(address)"
+               (keydown.space)="select(address); $event.preventDefault()">
+            <span class="radio-dot" aria-hidden="true"></span>
+
+            <div class="address-body">
+              <div class="address-top">
+                <span class="address-name">{{ address.fullName }}</span>
+                <span class="label-tag">{{ address.label }}</span>
+                @if (address.isDefault) {
+                  <span class="default-tag">Default</span>
+                }
+                <span class="address-phone">{{ address.phone }}</span>
+              </div>
+              <p class="address-text">
+                {{ address.line1 }}@if (address.line2) {, {{ address.line2 }}}@if (address.landmark) {, Near {{ address.landmark }}},
+                {{ address.city }}, {{ address.state }} - <strong>{{ address.postalCode }}</strong>
+              </p>
+
+              @if (selectedId() === address.id) {
+                <span class="deliver-here">Delivering to this address</span>
+              }
+            </div>
+
+            <div class="address-actions">
+              <button type="button" class="link-btn" (click)="startEdit(address, $event)">Edit</button>
+              <button type="button" class="link-btn danger" (click)="remove(address, $event)"
+                      [disabled]="deletingId() === address.id">
+                {{ deletingId() === address.id ? 'Removing...' : 'Remove' }}
+              </button>
+            </div>
+          </div>
+        }
+      }
+    </div>
+
+    @if (!editing()) {
+      <button type="button" class="add-btn" (click)="startAdd()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Add a new address
+      </button>
+    }
+  }
+</section>

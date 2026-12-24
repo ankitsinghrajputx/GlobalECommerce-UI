@@ -1,0 +1,93 @@
+@use '../../../../shared/styles/shop-ui';
+
+.mono {
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-size: 1.5rem;
+}
+
+.inline-link {
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.tick-delay {
+  animation-delay: 550ms;
+}
+
+.tracker {
+  padding: 1.5rem 1.25rem 1.25rem;
+}
+
+.tracker-note {
+  margin: 1.1rem 0 0;
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.55rem;
+  background: #eef4ff;
+  color: #2952cc;
+  font-size: 0.85rem;
+
+  &.warn {
+    background: #fff4e5;
+    color: #b45309;
+  }
+}
+
+.reason-box {
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--border);
+  background: #fafbfe;
+}
+
+.reason-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.reason-text {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.reason-comments {
+  margin: 0.35rem 0 0;
+  font-size: 0.875rem;
+  color: #4b4f5e;
+  font-style: italic;
+}
+
+.meta {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: #4b4f5e;
+  line-height: 1.55;
+
+  code {
+    font-size: 0.8rem;
+    color: var(--ink);
+  }
+}
+
+.return-pill {
+  flex-shrink: 0;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: #f1f1fd;
+  color: var(--brand);
+
+  &[data-status='Refunded'] { background: #e8f9ef; color: #127a45; }
+  &[data-status='PickedUp'], &[data-status='Approved'] { background: #eef4ff; color: #2952cc; }
+  &[data-status='Requested'] { background: #fff4e5; color: #b45309; }
+  &[data-status='Rejected'] { background: #fdecec; color: #b42318; }
+  &[data-status='Cancelled'] { background: #f1f2f8; color: var(--muted); }
+}

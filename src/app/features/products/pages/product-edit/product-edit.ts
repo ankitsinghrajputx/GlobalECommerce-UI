@@ -1,6 +1,7 @@
 import { Component, Input, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
+import { ImagePicker } from '../../components/image-picker/image-picker';
 import { Store } from '@ngrx/store';
 import { Product } from '../../../models/product';
 import { ProductsActions } from '../../store/products.actions';
@@ -8,7 +9,7 @@ import { productsFeature } from '../../store/products.reducer';
 
 @Component({
   selector: 'app-product-edit',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ImagePicker],
   templateUrl: './product-edit.html',
   styleUrl: './product-edit.scss',
 })

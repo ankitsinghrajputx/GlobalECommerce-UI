@@ -1,0 +1,167 @@
+// Shared motion system: timing tokens, keyframes and the classes used with Angular's
+// `animate.enter` / `animate.leave` (which add the class, wait for its animation, then remove it).
+// Everything collapses to (almost) no motion when the user prefers reduced motion.
+
+:root {
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 150ms;
+  --dur: 250ms;
+  --dur-slow: 400ms;
+}
+
+// ---------------------------------------------------------------- keyframes
+
+@keyframes motion-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes motion-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes motion-fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes motion-slide-down {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes motion-scale-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes motion-scale-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: scale(0.96); }
+}
+
+@keyframes motion-collapse-out {
+  0% { opacity: 1; transform: none; max-height: 12rem; }
+  45% { opacity: 0; transform: translateX(-24px); max-height: 12rem; }
+  100% { opacity: 0; transform: translateX(-24px); max-height: 0; padding-top: 0; padding-bottom: 0; border-width: 0; margin: 0; }
+}
+
+@keyframes motion-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+@keyframes motion-wiggle {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-12deg); }
+  40% { transform: rotate(10deg); }
+  60% { transform: rotate(-6deg); }
+  80% { transform: rotate(3deg); }
+}
+
+@keyframes motion-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(2px); }
+}
+
+@keyframes motion-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes motion-pulse-soft {
+  0%, 100% { box-shadow: 0 2px 6px rgba(16, 24, 40, 0.12); }
+  50% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25); }
+}
+
+@keyframes motion-highlight {
+  0% { background-color: rgba(79, 70, 229, 0.14); }
+  100% { background-color: transparent; }
+}
+
+// ---------------------------------------------------------------- enter / leave classes
+
+.fade-in { animation: motion-fade-in var(--dur) var(--ease-out) both; }
+.fade-out { animation: motion-fade-out var(--dur-fast) var(--ease-in) both; }
+.fade-up { animation: motion-fade-up var(--dur-slow) var(--ease-out) both; }
+.slide-down { animation: motion-slide-down var(--dur) var(--ease-out) both; }
+.scale-in { animation: motion-scale-in var(--dur) var(--ease-out) both; }
+.scale-out { animation: motion-scale-out var(--dur-fast) var(--ease-in) both; }
+.collapse-out { animation: motion-collapse-out 380ms var(--ease-in) both; overflow: hidden; }
+.shake { animation: motion-shake 420ms ease both; }
+
+// Staggered entrance for lists/grids: set --i (0-based index) on each item.
+.stagger-item {
+  animation: motion-fade-up var(--dur-slow) var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 12) * 35ms);
+}
+
+// Animated SVG check-mark: give the <path>/<polyline> pathLength="1".
+.draw-check {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: motion-draw 500ms var(--ease-out) 150ms forwards;
+}
+
+// ---------------------------------------------------------------- micro-interactions
+
+// Tactile press feedback on every button / button-like link.
+button,
+.btn,
+a[class*='btn-'] {
+  transition-property: transform, background-color, border-color, color, box-shadow, opacity;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+button:active:not(:disabled),
+a[class*='btn-']:active {
+  transform: scale(0.97);
+}
+
+// ---------------------------------------------------------------- route transitions (View Transitions API)
+
+::view-transition-old(root) {
+  animation: motion-fade-out 160ms var(--ease-in) both;
+}
+
+::view-transition-new(root) {
+  animation: motion-fade-up 280ms var(--ease-out) both;
+}
+
+// The sticky navbar stays put while the page content transitions.
+app-navbar {
+  view-transition-name: app-navbar;
+}
+
+::view-transition-old(app-navbar),
+::view-transition-new(app-navbar) {
+  animation: none;
+}
+
+// ---------------------------------------------------------------- reduced motion
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  button:active:not(:disabled),
+  a[class*='btn-']:active {
+    transform: none;
+  }
+}

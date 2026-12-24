@@ -1,0 +1,186 @@
+// Shared styles for the admin back-office pages.
+
+.admin-badge {
+  display: inline-block;
+  margin-bottom: 0.35rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 0.35rem;
+  background: #fff4e5;
+  color: #b45309;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.search-input {
+  min-width: min(100%, 22rem);
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 0.6rem;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.9rem;
+
+  &:focus {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+  }
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.25rem;
+}
+
+.chip {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+
+  &:hover {
+    color: var(--ink);
+  }
+
+  &.active {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: #fff;
+  }
+}
+
+.table-wrap {
+  overflow-x: auto;
+  transition: opacity var(--dur, 250ms) ease;
+
+  &.is-refreshing {
+    opacity: 0.6;
+  }
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+
+  th {
+    padding: 0.75rem 1rem;
+    background: #f9fafc;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    text-align: left;
+  }
+
+  td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--ink);
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:hover {
+    background: #fafaff;
+  }
+
+  .text-end {
+    text-align: right;
+  }
+}
+
+.mono {
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-weight: 700;
+}
+
+.mono-sm {
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-size: 0.72rem;
+}
+
+.strong {
+  font-weight: 700;
+}
+
+.sub {
+  margin-top: 0.15rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.status {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: #f1f1fd;
+  color: var(--brand);
+
+  &[data-status='Placed'], &[data-status='Requested'] { background: #fff4e5; color: #b45309; }
+  &[data-status='Shipped'], &[data-status='OutForDelivery'], &[data-status='Approved'], &[data-status='PickedUp'] { background: #eef4ff; color: #2952cc; }
+  &[data-status='Delivered'], &[data-status='Refunded'] { background: #e8f9ef; color: #127a45; }
+  &[data-status='Cancelled'], &[data-status='Rejected'] { background: #fdecec; color: #b42318; }
+  &[data-status='PendingPayment'] { background: #f1f2f8; color: var(--muted); }
+}
+
+.btn-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: var(--brand);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+
+  &:hover:not(:disabled) {
+    background: var(--brand-dark);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+
+  &.success {
+    background: #127a45;
+  }
+
+  &.danger {
+    background: #fff;
+    color: #b42318;
+    border: 1px solid #f3b8b3;
+  }
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.pager-buttons {
+  display: flex;
+  gap: 0.5rem;
+}

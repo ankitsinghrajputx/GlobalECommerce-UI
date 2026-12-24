@@ -1,0 +1,97 @@
+<div class="shop-page">
+  <div class="container py-4 py-lg-5">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4 fade-up">
+      <div>
+        <span class="admin-badge">Admin</span>
+        <h1 class="page-title">Order Management</h1>
+        <p class="page-subtitle">Ship orders and confirm delivery. Delivered orders can be returned within 7 days.</p>
+      </div>
+      <input class="search-input" type="search" placeholder="Search order no., customer or phone"
+             [ngModel]="search()" (ngModelChange)="onSearch($event)" aria-label="Search orders" />
+    </div>
+
+    <div class="filter-chips fade-up" role="tablist">
+      @for (f of filters; track f.label) {
+        <button type="button" class="chip" role="tab" [class.active]="list().query.status === f.value"
+                [attr.aria-selected]="list().query.status === f.value" (click)="setFilter(f.value)">
+          {{ f.label }}
+        </button>
+      }
+    </div>
+
+    @if (list().loading && !list().page) {
+      <div class="loading-state"><div class="spinner-border" role="status"></div></div>
+    } @else if (list().error) {
+      <div class="alert-error">{{ list().error }}</div>
+    } @else if (list().page; as page) {
+      @if (page.items.length === 0) {
+        <div class="card-surface"><div class="empty-state"><p class="empty-title">No orders here</p></div></div>
+      } @else {
+        <div class="card-surface table-wrap fade-in" [class.is-refreshing]="list().loading">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th class="text-end">Total</th>
+                <th>Payment</th>
+                <th>Status</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (o of page.items; track o.id) {
+                <tr class="stagger-item" [style.--i]="$index">
+                  <td>
+                    <div class="mono">{{ o.orderNumber }}</div>
+                    <div class="sub">{{ o.createdOn | date:'d MMM, h:mm a' }} · {{ o.totalQuantity }} item{{ o.totalQuantity === 1 ? '' : 's' }}</div>
+                  </td>
+                  <td>
+                    @if (o.shippingAddress; as a) {
+                      <div class="strong">{{ a.fullName }}</div>
+                      <div class="sub">{{ a.city }}, {{ a.state }} · {{ a.phone }}</div>
+                    } @else {
+                      <span class="sub">—</span>
+                    }
+                  </td>
+                  <td class="text-end strong">{{ o.totalAmount | currency:'INR':'symbol':'1.0-0' }}</td>
+                  <td>
+                    <div>{{ methodLabel(o) }}</div>
+                    <div class="sub">{{ o.paymentStatus || '—' }}</div>
+                  </td>
+                  <td>
+                    <span class="status" [attr.data-status]="o.status">{{ statusLabel(o.status) }}</span>
+                    @if (o.trackingNumber) {
+                      <div class="sub mono-sm">{{ o.trackingNumber }}</div>
+                    }
+                  </td>
+                  <td class="text-end">
+                    @if (nextStep(o); as next) {
+                      <button type="button" class="btn-step" (click)="advance(o, next.step)" [disabled]="isBusy(o.id)">
+                        @if (isBusy(o.id)) {
+                          <span class="spinner-border spinner-border-sm"></span>
+                        }
+                        {{ next.label }}
+                      </button>
+                    } @else {
+                      <span class="sub">{{ o.status === 'Delivered' ? 'Completed' : '—' }}</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pager">
+          <span class="sub">Page {{ page.pageNumber }} of {{ page.totalPages || 1 }} · {{ page.totalCount }} orders</span>
+          <div class="pager-buttons">
+            <button type="button" class="btn-secondary-custom" (click)="goToPage(page.pageNumber - 1)" [disabled]="page.pageNumber <= 1">Previous</button>
+            <button type="button" class="btn-secondary-custom" (click)="goToPage(page.pageNumber + 1)" [disabled]="page.pageNumber >= page.totalPages">Next</button>
+          </div>
+        </div>
+      }
+    }
+  </div>
+</div>

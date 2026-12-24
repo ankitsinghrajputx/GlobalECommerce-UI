@@ -36,7 +36,7 @@ export const initialProductsState: ProductsState = {
   items: [],
   totalCount: 0,
   pageNumber: 1,
-  pageSize: 10,
+  pageSize: 12,
   searchTerm: '',
   loading: false,
   error: null,

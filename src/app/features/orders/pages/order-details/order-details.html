@@ -1,0 +1,226 @@
+<div class="shop-page">
+  <div class="container py-4 py-lg-5">
+
+    <a routerLink="/orders" class="back-link">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      All orders
+    </a>
+
+    @if (loading()) {
+      <div class="loading-state">
+        <div class="spinner-border" role="status"></div>
+        <p class="mt-3 text-muted mb-0">Loading order...</p>
+      </div>
+    } @else if (notFound() || !order()) {
+      <div class="card-surface">
+        <div class="empty-state">
+          <p class="empty-title">Order not found</p>
+          <p class="empty-text">It may belong to a different account.</p>
+          <a routerLink="/orders" class="btn-primary-custom">View my orders</a>
+        </div>
+      </div>
+    } @else {
+      @let o = order()!;
+
+      @if (justPlaced && o.status === 'Placed') {
+        <!-- Short celebratory confetti burst (pure CSS; disabled for reduced motion). -->
+        <div class="confetti" aria-hidden="true">
+          @for (c of confetti; track $index) {
+            <i [style.left.%]="c.left" [style.background]="c.color"
+               [style.animation-delay.ms]="c.delay" [style.--drift]="c.drift + 'px'" [style.--spin]="c.spin + 'deg'"></i>
+          }
+        </div>
+
+        <div class="alert-success mb-4 slide-down">
+          <svg class="success-icon" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle class="draw-check" pathLength="1" cx="12" cy="12" r="10"></circle>
+            <polyline class="draw-check check-tick" pathLength="1" points="16.5 9 10.5 15 7.5 12"></polyline>
+          </svg>
+          <div>
+            <p class="alert-title">Thank you! Your order has been placed.</p>
+            <p class="alert-text">
+              Order {{ o.orderNumber }} is confirmed.
+              @if (o.paymentStatus === 'Paid') {
+                We've received your payment of {{ o.totalAmount | currency:'INR':'symbol':'1.2-2' }}.
+              } @else if (o.paymentMethod === 'CashOnDelivery') {
+                Please keep {{ o.totalAmount | currency:'INR':'symbol':'1.2-2' }} ready to pay on delivery.
+              }
+            </p>
+          </div>
+        </div>
+      }
+
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+          <h1 class="page-title order-title">{{ o.orderNumber }}</h1>
+          <p class="page-subtitle">Placed on {{ o.createdOn | date:'medium' }}</p>
+        </div>
+        <span class="status-pill"
+              [class.status-cancelled]="o.status === 'Cancelled'"
+              [class.status-pending]="o.status === 'PendingPayment'"
+              [class.status-shipped]="o.status === 'Shipped'"
+              [class.status-outfordelivery]="o.status === 'OutForDelivery'">{{ statusLabel(o.status) }}</span>
+      </div>
+
+      @if (o.status === 'PendingPayment') {
+        <section class="card-surface pay-panel mb-4 slide-down">
+          <div class="card-header-row">
+            <h2 class="card-title">Complete your payment</h2>
+            <span class="pay-amount">{{ o.totalAmount | currency:'INR':'symbol':'1.2-2' }}</span>
+          </div>
+          <div class="pay-panel-body">
+            @if (o.paymentStatus === 'Failed') {
+              <div class="alert-error mb-3" animate.enter="shake">
+                <strong>Payment failed.</strong> {{ o.paymentFailureReason || 'Your payment was not completed.' }}
+                Your items are reserved — try again or choose another method.
+              </div>
+            } @else {
+              <p class="pay-intro">Your items are reserved. Complete the payment to confirm this order.</p>
+            }
+
+            <app-payment-selector [allowCashOnDelivery]="false" [disabled]="paying() || cancelling()"
+                                  (paymentChange)="retryPayment.set($event)"></app-payment-selector>
+
+            @if (orderActionError()) {
+              <div class="alert-error mt-3">{{ orderActionError() }}</div>
+            }
+
+            <div class="pay-actions">
+              <button type="button" class="btn-pay-now" (click)="pay(o.id)" [disabled]="!retryPayment() || paying() || cancelling()">
+                @if (paying()) {
+                  <span class="spinner-border spinner-border-sm"></span> Processing payment...
+                } @else {
+                  Pay {{ o.totalAmount | currency:'INR':'symbol':'1.2-2' }}
+                }
+              </button>
+              <button type="button" class="btn-link-danger" (click)="cancel(o.id, o.orderNumber)" [disabled]="paying() || cancelling()">
+                {{ cancelling() ? 'Cancelling...' : 'Cancel order' }}
+              </button>
+            </div>
+          </div>
+        </section>
+      }
+
+      @if (trackingSteps(); as steps) {
+        @if (steps.length) {
+          <section class="card-surface tracker mb-4 fade-up">
+            <div class="tracker-head">
+              <h2 class="card-title">Track order</h2>
+              @if (o.trackingNumber) {
+                <span class="tracking-no">{{ o.trackingNumber }}</span>
+              }
+            </div>
+            <app-status-timeline [steps]="steps"></app-status-timeline>
+          </section>
+        }
+      }
+
+      @if (o.canRequestReturn) {
+        <section class="card-surface return-cta mb-4 fade-up">
+          <div>
+            <p class="return-cta-title">Not happy with something?</p>
+            <p class="return-cta-text">Return eligible items by <strong>{{ o.returnWindowEndsOn | date:'EEE, d MMM' }}</strong>. We'll pick them up and refund you.</p>
+          </div>
+          <a class="btn-return" [routerLink]="['/orders', o.id, 'return']">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+            Return items
+          </a>
+        </section>
+      } @else if (o.status === 'Delivered' && o.returnWindowEndsOn) {
+        <p class="return-closed mb-4">The return window for this order closed on {{ o.returnWindowEndsOn | date:'d MMM yyyy' }}.</p>
+      }
+
+      @if (orderReturns().length) {
+        <section class="card-surface mb-4 fade-up">
+          <div class="card-header-row"><h2 class="card-title">Returns for this order</h2></div>
+          @for (r of orderReturns(); track r.id) {
+            <a class="order-return-row" [routerLink]="['/returns', r.id]">
+              <span class="mono">{{ r.returnNumber }}</span>
+              <span class="muted">{{ r.totalQuantity }} item{{ r.totalQuantity === 1 ? '' : 's' }} · {{ r.refundAmount | currency:'INR':'symbol':'1.2-2' }}</span>
+              <span class="return-pill" [attr.data-status]="r.status">{{ returnStatusLabel(r.status) }}</span>
+            </a>
+          }
+        </section>
+      }
+
+      <div class="row g-4">
+        <div class="col-12 col-lg-8">
+          <div class="card-surface">
+            <div class="card-header-row">
+              <h2 class="card-title">Items ({{ o.totalQuantity }})</h2>
+            </div>
+            @for (item of o.items; track item.productId) {
+              <div class="line-item">
+                <div class="product-avatar"><app-product-image [src]="item.imageUrl" [name]="item.productName" [compact]="true"></app-product-image></div>
+                <div class="line-info">
+                  <a class="line-name" [routerLink]="['/products', item.productId]">{{ item.productName }}</a>
+                  <div class="line-meta">
+                    <span class="sku-chip">{{ item.sku }}</span>
+                    <span>{{ item.quantity }} × {{ item.unitPrice | currency:'INR':'symbol':'1.2-2' }}</span>
+                  </div>
+                </div>
+                <div class="line-total">{{ item.lineTotal | currency:'INR':'symbol':'1.2-2' }}</div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+          @if (o.shippingAddress; as ship) {
+            <div class="card-surface summary-card mb-4">
+              <h2 class="card-title mb-2">Delivery Address</h2>
+              <p class="ship-name">{{ ship.fullName }}</p>
+              <p class="ship-text">
+                {{ ship.line1 }}@if (ship.line2) {, {{ ship.line2 }}}@if (ship.landmark) {, Near {{ ship.landmark }}}<br />
+                {{ ship.city }}, {{ ship.state }} - {{ ship.postalCode }}<br />
+                {{ ship.country }}
+              </p>
+              <p class="ship-phone">Phone: {{ ship.phone }}</p>
+            </div>
+          }
+
+          @if (o.paymentMethod) {
+            <div class="card-surface summary-card mb-4">
+              <h2 class="card-title mb-2">Payment</h2>
+              <div class="pay-method">
+                <span class="pay-method-name">{{ o.paymentDetail || methodLabel(o.paymentMethod) }}</span>
+                <span class="pay-badge" [attr.data-status]="paymentBadge(o).tone">{{ paymentBadge(o).text }}</span>
+              </div>
+              @if (o.paymentReference) {
+                <p class="pay-meta">Transaction ID <code>{{ o.paymentReference }}</code></p>
+              }
+              @if (o.paidOn) {
+                <p class="pay-meta">Paid on {{ o.paidOn | date:'medium' }}</p>
+              }
+              @if (o.refundedAmount > 0) {
+                <p class="pay-meta refunded">Refunded {{ o.refundedAmount | currency:'INR':'symbol':'1.2-2' }} for returned items</p>
+              }
+            </div>
+          }
+
+          <div class="card-surface summary-card">
+            <h2 class="card-title mb-3">Payment Summary</h2>
+            <div class="summary-row">
+              <span>Items</span>
+              <strong>{{ o.totalQuantity }}</strong>
+            </div>
+            <div class="summary-row">
+              <span>Shipping</span>
+              <strong>Free</strong>
+            </div>
+            <div class="summary-row total">
+              <span>Total</span>
+              <span>{{ o.totalAmount | currency:'INR':'symbol':'1.2-2' }}</span>
+            </div>
+
+            <a routerLink="/products" class="btn-secondary-custom btn-block mt-3">Continue shopping</a>
+          </div>
+        </div>
+      </div>
+    }
+
+  </div>
+</div>

@@ -1,0 +1,123 @@
+@use '../../../../shared/styles/shop-ui';
+@use '../admin-shared';
+
+.return-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  transition: opacity var(--dur, 250ms) ease;
+
+  &.is-refreshing {
+    opacity: 0.6;
+  }
+}
+
+.return-card {
+  overflow: visible;
+}
+
+.return-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.return-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 1.25rem;
+  padding: 1rem 1.25rem;
+
+  @media (max-width: 767.98px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.thumb {
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.4rem 0.75rem;
+  margin: 0;
+  font-size: 0.85rem;
+
+  dt {
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--ink);
+  }
+}
+
+.comment {
+  display: block;
+  margin-top: 0.15rem;
+  font-style: italic;
+  color: #4b4f5e;
+}
+
+.refund-fail {
+  margin: 0 1.25rem 0.75rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--border);
+  background: #fafbfe;
+  border-radius: 0 0 0.9rem 0.9rem;
+}
+
+.reject-box {
+  padding: 0.75rem 1.25rem 0;
+  border-top: 1px solid var(--border);
+
+  textarea {
+    width: 100%;
+    border: 1px solid #f3b8b3;
+    border-radius: 0.55rem;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.875rem;
+
+    &:focus {
+      outline: none;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.12);
+    }
+  }
+
+  .actions {
+    margin: 0.5rem -1.25rem 0;
+  }
+}

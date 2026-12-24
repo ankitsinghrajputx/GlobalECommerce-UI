@@ -1,0 +1,236 @@
+<div class="shop-page">
+  <div class="container py-4 py-lg-5">
+
+    @if (isBuyNow) {
+      <a [routerLink]="['/products', buyNowProductId]" class="back-link">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        Back to product
+      </a>
+    } @else {
+      <a routerLink="/cart" class="back-link">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        Back to cart
+      </a>
+    }
+
+    <div class="mb-4">
+      <h1 class="page-title">{{ isBuyNow ? 'Buy Now' : 'Checkout' }}</h1>
+      <p class="page-subtitle">Choose where to deliver, review your items, then place the order.</p>
+    </div>
+
+    @if (isBuyNow) {
+      <!-- Buy now: a single product -->
+      @if (productLoading()) {
+        <div class="loading-state">
+          <div class="spinner-border" role="status"></div>
+          <p class="mt-3 text-muted mb-0">Loading product...</p>
+        </div>
+      } @else if (productNotFound() || !product()) {
+        <div class="card-surface">
+          <div class="empty-state">
+            <p class="empty-title">Product not found</p>
+            <p class="empty-text">This product may have been removed.</p>
+            <a routerLink="/products" class="btn-primary-custom">Browse products</a>
+          </div>
+        </div>
+      } @else {
+        @let p = product()!;
+        <div class="row g-4">
+          <div class="col-12 col-lg-8">
+            <app-address-section class="fade-up"></app-address-section>
+
+            <div class="card-surface fade-up step-2">
+              <div class="card-header-row">
+                <h2 class="card-title"><span class="step-badge">2</span> Item</h2>
+              </div>
+              <div class="line-item">
+                <div class="product-avatar"><app-product-image [src]="p.imageUrl" [name]="p.name" [compact]="true"></app-product-image></div>
+                <div class="line-info">
+                  <a class="line-name" [routerLink]="['/products', p.id]">{{ p.name }}</a>
+                  <div class="line-meta">
+                    <span class="sku-chip">{{ p.sku }}</span>
+                    <span>{{ p.price | currency:'INR':'symbol':'1.2-2' }} each</span>
+                    <span>· {{ p.stock }} in stock</span>
+                  </div>
+                </div>
+
+                @if (buyNowAvailable()) {
+                  <div class="qty-stepper" aria-label="Quantity">
+                    <button type="button" aria-label="Decrease quantity"
+                            (click)="changeBuyNowQuantity(-1)"
+                            [disabled]="buyNowQuantity() <= 1 || placing()">−</button>
+                    <span class="qty-value">{{ buyNowQuantity() }}</span>
+                    <button type="button" aria-label="Increase quantity"
+                            (click)="changeBuyNowQuantity(1)"
+                            [disabled]="buyNowQuantity() >= maxBuyNowQuantity() || placing()">+</button>
+                  </div>
+                }
+
+                <div class="line-total">{{ buyNowTotal() | currency:'INR':'symbol':'1.2-2' }}</div>
+              </div>
+            </div>
+
+            @if (!buyNowAvailable()) {
+              <div class="alert-error mt-3">
+                {{ p.isActive ? 'This product is out of stock.' : 'This product is not available for purchase.' }}
+              </div>
+            }
+
+            <ng-container *ngTemplateOutlet="paymentStep"></ng-container>
+          </div>
+
+          <div class="col-12 col-lg-4">
+            <ng-container *ngTemplateOutlet="summary; context: { quantity: buyNowQuantity(), total: buyNowTotal(), disabled: !buyNowAvailable() || buyNowQuantity() > maxBuyNowQuantity() }"></ng-container>
+          </div>
+        </div>
+      }
+    } @else {
+      <!-- Cart checkout -->
+      @if (!cartLoaded()) {
+        <div class="loading-state">
+          <div class="spinner-border" role="status"></div>
+          <p class="mt-3 text-muted mb-0">Loading your cart...</p>
+        </div>
+      } @else if (cartItems().length === 0) {
+        <div class="card-surface">
+          <div class="empty-state">
+            <p class="empty-title">Nothing to check out</p>
+            <p class="empty-text">Your cart is empty.</p>
+            <a routerLink="/products" class="btn-primary-custom">Browse products</a>
+          </div>
+        </div>
+      } @else {
+        <div class="row g-4">
+          <div class="col-12 col-lg-8">
+            <app-address-section class="fade-up"></app-address-section>
+
+            <div class="card-surface fade-up step-2">
+              <div class="card-header-row">
+                <h2 class="card-title"><span class="step-badge">2</span> Items ({{ cartTotalQuantity() }})</h2>
+                <a routerLink="/cart" class="edit-link">Edit cart</a>
+              </div>
+              @for (item of cartItems(); track item.productId) {
+                <div class="line-item">
+                  <div class="product-avatar"><app-product-image [src]="item.imageUrl" [name]="item.productName" [compact]="true"></app-product-image></div>
+                  <div class="line-info">
+                    <span class="line-name">{{ item.productName }}</span>
+                    <div class="line-meta">
+                      <span class="sku-chip">{{ item.sku }}</span>
+                      <span>{{ item.quantity }} × {{ item.unitPrice | currency:'INR':'symbol':'1.2-2' }}</span>
+                    </div>
+                  </div>
+                  <div class="line-total">{{ item.lineTotal | currency:'INR':'symbol':'1.2-2' }}</div>
+                </div>
+              }
+            </div>
+
+            <ng-container *ngTemplateOutlet="paymentStep"></ng-container>
+          </div>
+
+          <div class="col-12 col-lg-4">
+            <ng-container *ngTemplateOutlet="summary; context: { quantity: cartTotalQuantity(), total: cartSubtotal(), disabled: cartBusy() }"></ng-container>
+          </div>
+        </div>
+      }
+    }
+
+    <ng-template #summary let-quantity="quantity" let-total="total" let-disabled="disabled">
+      <div class="card-surface summary-card summary-sticky fade-up step-2">
+        <h2 class="card-title mb-3">Order Summary</h2>
+
+        <div class="summary-row">
+          <span>Items</span>
+          <strong>{{ quantity }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Shipping</span>
+          <strong>Free</strong>
+        </div>
+        <div class="summary-row total">
+          <span>Total</span>
+          <span>{{ total | currency:'INR':'symbol':'1.2-2' }}</span>
+        </div>
+
+        @if (selectedAddress(); as a) {
+          <div class="deliver-to">
+            <span class="deliver-label">Deliver to</span>
+            <span class="deliver-name">{{ a.fullName }}</span>
+            <span class="deliver-place">{{ a.city }}, {{ a.state }} - {{ a.postalCode }}</span>
+          </div>
+        } @else {
+          <div class="deliver-to missing">Choose a delivery address to continue.</div>
+        }
+
+        @if (payment(); as pay) {
+          <div class="deliver-to">
+            <span class="deliver-label">Pay with</span>
+            <span class="deliver-name">{{ methodLabel(pay.method) }}</span>
+          </div>
+        } @else if (selectedAddress()) {
+          <div class="deliver-to missing">Choose a payment method to continue.</div>
+        }
+
+        @if (placeError()) {
+          <div class="alert-error mt-3" animate.enter="shake">{{ placeError() }}</div>
+        }
+
+        <button type="button" class="btn-primary-custom btn-block btn-place mt-3"
+                [class.btn-pay]="isOnline()"
+                (click)="placeOrder()" [disabled]="placing() || disabled || !selectedAddress() || !payment()">
+          @if (placing()) {
+            <span class="spinner-border spinner-border-sm"></span>
+            {{ isOnline() ? 'Processing payment...' : 'Placing order...' }}
+          } @else if (isOnline()) {
+            Pay {{ total | currency:'INR':'symbol':'1.2-2' }}
+          } @else {
+            Place order
+          }
+        </button>
+        <p class="summary-note">Stock is reserved and prices are confirmed when you place the order.</p>
+      </div>
+    </ng-template>
+
+    <ng-template #paymentStep>
+      <section class="card-surface payment-step fade-up step-3">
+        <div class="card-header-row">
+          <h2 class="card-title"><span class="step-badge">3</span> Payment</h2>
+          <span class="secure-tag">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            Secure payment
+          </span>
+        </div>
+        <div class="payment-body">
+          <app-payment-selector [disabled]="placing()" (paymentChange)="payment.set($event)"></app-payment-selector>
+        </div>
+      </section>
+    </ng-template>
+
+    @if ((placing() && isOnline()) || paymentSucceeded()) {
+      <div class="processing-overlay" animate.enter="fade-in" animate.leave="fade-out"
+           role="alertdialog" aria-live="assertive" aria-label="Processing payment">
+        <div class="processing-card scale-in">
+          @if (paymentSucceeded()) {
+            <div class="success-badge">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline class="draw-check" pathLength="1" points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <p class="processing-title">Payment successful</p>
+            <p class="processing-text">Confirming your order…</p>
+          } @else {
+            <span class="spinner-border"></span>
+            <p class="processing-title">Processing your payment…</p>
+            <p class="processing-text">Please don't close or refresh this window.</p>
+          }
+        </div>
+      </div>
+    }
+
+  </div>
+</div>

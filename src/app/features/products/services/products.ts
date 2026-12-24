@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment'
 import { ApiResponse } from '../../../core/models/api-response';
 import { PagedResult } from '../../../core/models/paged-result';
@@ -44,6 +44,16 @@ export class ProductService {
       `${this.apiUrl}/${product.id}`,
       product
     );
+  }
+
+  /** Uploads an image file and returns its stored path (to save as the product's imageUrl). */
+  uploadImage(file: File): Observable<string> {
+    const form = new FormData();
+    form.append('file', file);
+
+    return this.http
+      .post<ApiResponse<string>>(`${this.apiUrl}/images`, form)
+      .pipe(map((response) => response.data));
   }
 
   deleteProduct(id: string): Observable<ApiResponse<string>> {

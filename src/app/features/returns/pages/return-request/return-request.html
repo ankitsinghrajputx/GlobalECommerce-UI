@@ -1,0 +1,192 @@
+<div class="shop-page">
+  <div class="container py-4 py-lg-5">
+
+    @if (order(); as o) {
+      <a [routerLink]="['/orders', o.id]" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        Back to order
+      </a>
+    }
+
+    <div class="mb-4 fade-up">
+      <h1 class="page-title">Return items</h1>
+      <p class="page-subtitle">Choose what you're returning — we'll pick it up from your address and refund you.</p>
+    </div>
+
+    @if (loading()) {
+      <div class="loading-state"><div class="spinner-border" role="status"></div></div>
+    } @else if (notFound() || !order()) {
+      <div class="card-surface"><div class="empty-state"><p class="empty-title">Order not found</p></div></div>
+    } @else {
+      @let o = order()!;
+
+      @if (!o.canRequestReturn) {
+        <div class="card-surface">
+          <div class="empty-state">
+            <p class="empty-title">This order can't be returned</p>
+            <p class="empty-text">
+              @if (o.status !== 'Delivered') {
+                Returns open once your order is delivered.
+              } @else if (o.returnWindowEndsOn) {
+                The return window closed on {{ o.returnWindowEndsOn | date:'d MMM yyyy' }}, or every item is already being returned.
+              }
+            </p>
+            <a [routerLink]="['/orders', o.id]" class="btn-secondary-custom">View order</a>
+          </div>
+        </div>
+      } @else {
+        <div class="row g-4">
+          <div class="col-12 col-lg-8 d-flex flex-column gap-4">
+
+            <!-- 1. Items -->
+            <section class="card-surface fade-up">
+              <div class="card-header-row">
+                <h2 class="card-title"><span class="step-badge">1</span> Which items are you returning?</h2>
+                <span class="window-note">Return by {{ o.returnWindowEndsOn | date:'d MMM' }}</span>
+              </div>
+              @for (item of returnableItems(); track item.id) {
+                <div class="line-item selectable" [class.selected]="isSelected(item)">
+                  <label class="check">
+                    <input type="checkbox" [checked]="isSelected(item)" (change)="toggle(item)" [attr.aria-label]="'Return ' + item.productName" />
+                  </label>
+                  <div class="product-avatar"><app-product-image [src]="item.imageUrl" [name]="item.productName" [compact]="true"></app-product-image></div>
+                  <div class="line-info">
+                    <span class="line-name">{{ item.productName }}</span>
+                    <div class="line-meta">
+                      <span>{{ item.unitPrice | currency:'INR':'symbol':'1.2-2' }} each</span>
+                      <span>· bought {{ item.quantity }}</span>
+                    </div>
+                  </div>
+                  @if (item.returnableQuantity > 1 && isSelected(item)) {
+                    <div class="qty-stepper" aria-label="Quantity to return">
+                      <button type="button" (click)="setQuantity(item, quantities()[item.id] - 1)" [disabled]="quantities()[item.id] <= 1" aria-label="Fewer">−</button>
+                      <span class="qty-value">{{ quantities()[item.id] }}</span>
+                      <button type="button" (click)="setQuantity(item, quantities()[item.id] + 1)" [disabled]="quantities()[item.id] >= item.returnableQuantity" aria-label="More">+</button>
+                    </div>
+                  }
+                </div>
+              }
+              @if (submitted() && itemsError()) {
+                <p class="field-error px-4 pb-3 mb-0" animate.enter="shake">{{ itemsError() }}</p>
+              }
+            </section>
+
+            <!-- 2. Reason -->
+            <section class="card-surface fade-up step-delay-1">
+              <div class="card-header-row">
+                <h2 class="card-title"><span class="step-badge">2</span> Why are you returning?</h2>
+              </div>
+              <div class="section-body">
+                <div class="reason-grid" role="radiogroup" aria-label="Return reason">
+                  @for (r of reasons; track r.value) {
+                    <label class="reason-option" [class.active]="reason() === r.value">
+                      <input type="radio" name="reason" [value]="r.value" [checked]="reason() === r.value" (change)="reason.set(r.value)" />
+                      {{ r.label }}
+                    </label>
+                  }
+                </div>
+                @if (submitted() && reasonError()) {
+                  <p class="field-error" animate.enter="shake">{{ reasonError() }}</p>
+                }
+
+                <label class="field mt-3">
+                  <span>Tell us more {{ needsDetails() ? '' : '(optional)' }}</span>
+                  <textarea class="form-control-custom" rows="3" maxlength="500"
+                            placeholder="e.g. The screen has a crack on the top-left corner"
+                            [ngModel]="comments()" (ngModelChange)="comments.set($event)"></textarea>
+                  @if (submitted() && commentsError()) {
+                    <span class="field-error" animate.enter="slide-down">{{ commentsError() }}</span>
+                  }
+                </label>
+              </div>
+            </section>
+
+            <!-- 3. Refund -->
+            <section class="card-surface fade-up step-delay-2">
+              <div class="card-header-row">
+                <h2 class="card-title"><span class="step-badge">3</span> Refund to</h2>
+              </div>
+              <div class="section-body">
+                @if (paidOnline()) {
+                  <div class="refund-original">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                    <div>
+                      <strong>Original payment method</strong>
+                      <span>{{ o.paymentDetail }} · usually 3–5 business days after pickup</span>
+                    </div>
+                  </div>
+                } @else {
+                  <p class="cod-note">You paid cash on delivery — choose where to receive your refund.</p>
+                  <div class="refund-tabs" role="radiogroup">
+                    <button type="button" class="refund-tab" [class.active]="refundMethod() === 'Upi'" (click)="refundMethod.set('Upi')">UPI</button>
+                    <button type="button" class="refund-tab" [class.active]="refundMethod() === 'BankTransfer'" (click)="refundMethod.set('BankTransfer')">Bank account</button>
+                  </div>
+
+                  @if (refundMethod() === 'Upi') {
+                    <label class="field" animate.enter="slide-down">
+                      <span>UPI ID</span>
+                      <input class="form-control-custom" placeholder="yourname@okaxis" [ngModel]="upiId()" (ngModelChange)="upiId.set($event)" />
+                    </label>
+                  } @else {
+                    <div class="bank-grid" animate.enter="slide-down">
+                      <label class="field span-2">
+                        <span>Account holder name</span>
+                        <input class="form-control-custom" [ngModel]="bankAccountName()" (ngModelChange)="bankAccountName.set($event)" />
+                      </label>
+                      <label class="field">
+                        <span>Account number</span>
+                        <input class="form-control-custom" inputmode="numeric" [ngModel]="bankAccountNumber()" (ngModelChange)="onAccountInput($event)" />
+                      </label>
+                      <label class="field">
+                        <span>IFSC code</span>
+                        <input class="form-control-custom" placeholder="HDFC0001234" [ngModel]="bankIfsc()" (ngModelChange)="onIfscInput($event)" />
+                      </label>
+                    </div>
+                  }
+                  @if (submitted() && refundError()) {
+                    <p class="field-error mt-2" animate.enter="shake">{{ refundError() }}</p>
+                  }
+                }
+              </div>
+            </section>
+          </div>
+
+          <!-- Summary -->
+          <div class="col-12 col-lg-4">
+            <div class="card-surface summary-card summary-sticky fade-up step-delay-1">
+              <h2 class="card-title mb-3">Return Summary</h2>
+              <div class="summary-row"><span>Items</span><strong>{{ selectedLines().length }}</strong></div>
+              <div class="summary-row total">
+                <span>Refund</span>
+                @for (t of [refundTotal()]; track t) {
+                  <span class="value-flash">{{ t | currency:'INR':'symbol':'1.2-2' }}</span>
+                }
+              </div>
+
+              @if (o.shippingAddress; as a) {
+                <div class="pickup">
+                  <span class="pickup-label">Pickup from</span>
+                  <span class="pickup-name">{{ a.fullName }}</span>
+                  <span class="pickup-text">{{ a.line1 }}, {{ a.city }} - {{ a.postalCode }}</span>
+                </div>
+              }
+
+              @if (submitError()) {
+                <div class="alert-error mt-3" animate.enter="shake">{{ submitError() }}</div>
+              }
+
+              <button type="button" class="btn-return mt-3" (click)="submit()" [disabled]="submitting()">
+                @if (submitting()) {
+                  <span class="spinner-border spinner-border-sm"></span> Submitting...
+                } @else {
+                  Request return
+                }
+              </button>
+              <p class="summary-note">The courier checks the item at pickup. Refunds are issued once it's collected.</p>
+            </div>
+          </div>
+        </div>
+      }
+    }
+  </div>
+</div>

@@ -1,0 +1,291 @@
+@use '../../../../shared/styles/shop-ui';
+
+.order-title {
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-size: 1.5rem;
+}
+
+.ship-name {
+  margin: 0 0 0.2rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ship-text {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: #4b4f5e;
+}
+
+.ship-phone {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.status-pill.status-pending {
+  background: #fff4e5;
+  color: #b45309;
+}
+
+// Complete-your-payment panel (orders awaiting online payment)
+
+.pay-panel {
+  border-color: #f5d6a1;
+}
+
+.pay-amount {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.pay-panel-body {
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.pay-intro {
+  margin: 0 0 0.85rem;
+  font-size: 0.9rem;
+  color: #4b4f5e;
+}
+
+.pay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.btn-pay-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1.4rem;
+  border: none;
+  border-radius: 0.55rem;
+  background: #fb641b;
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(251, 100, 27, 0.3);
+
+  &:hover:not(:disabled) {
+    background: #e85a15;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    box-shadow: none;
+  }
+}
+
+// Payment card
+
+.pay-method {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.pay-method-name {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.pay-badge {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+
+  &[data-status='success'] { background: #e8f9ef; color: #127a45; }
+  &[data-status='warning'] { background: #fff4e5; color: #b45309; }
+  &[data-status='danger'] { background: #fdecec; color: #b42318; }
+  &[data-status='muted'] { background: #f1f2f8; color: var(--muted); }
+}
+
+.pay-meta {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+
+  code {
+    font-size: 0.78rem;
+    color: var(--ink);
+  }
+}
+
+// ---- motion
+
+.success-icon .check-tick {
+  animation-delay: 550ms;
+}
+
+.alert-success {
+  position: relative;
+}
+
+// Confetti: each <i> falls from the top of the viewport with its own drift/spin, then disappears.
+.confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1500;
+
+  i {
+    position: absolute;
+    top: -12px;
+    width: 8px;
+    height: 14px;
+    border-radius: 2px;
+    opacity: 0;
+    animation: confetti-fall 1.6s cubic-bezier(0.25, 0.6, 0.4, 1) forwards;
+  }
+}
+
+@keyframes confetti-fall {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--drift, 0), 70vh) rotate(var(--spin, 360deg)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+}
+
+// ---- tracking & returns
+
+.tracker {
+  padding: 1.1rem 1.25rem 1.4rem;
+}
+
+.tracker-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.tracking-no {
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-size: 0.8rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.35rem;
+  background: #f1f2f8;
+  color: var(--ink);
+}
+
+.return-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-color: #fde3cf;
+  background: linear-gradient(90deg, #fff8f3, #fff);
+}
+
+.return-cta-title {
+  margin: 0;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.return-cta-text {
+  margin: 0.15rem 0 0;
+  font-size: 0.875rem;
+  color: #4b4f5e;
+}
+
+.btn-return {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 0.55rem;
+  background: #fb641b;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 6px 16px rgba(251, 100, 27, 0.28);
+
+  &:hover {
+    background: #e85a15;
+    color: #fff;
+  }
+}
+
+.return-closed {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.order-return-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  color: inherit;
+  text-decoration: none;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background: #fafaff;
+  }
+
+  .mono {
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .muted {
+    flex: 1;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+}
+
+.return-pill {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: #f1f1fd;
+  color: var(--brand);
+
+  &[data-status='Refunded'] { background: #e8f9ef; color: #127a45; }
+  &[data-status='PickedUp'], &[data-status='Approved'] { background: #eef4ff; color: #2952cc; }
+  &[data-status='Requested'] { background: #fff4e5; color: #b45309; }
+  &[data-status='Rejected'] { background: #fdecec; color: #b42318; }
+  &[data-status='Cancelled'] { background: #f1f2f8; color: var(--muted); }
+}
+
+.pay-meta.refunded {
+  color: #127a45;
+  font-weight: 600;
+}
+
+.status-pill.status-shipped,
+.status-pill.status-outfordelivery {
+  background: #eef4ff;
+  color: #2952cc;
+}

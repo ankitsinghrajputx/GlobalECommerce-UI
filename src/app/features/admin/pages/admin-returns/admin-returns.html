@@ -1,0 +1,129 @@
+<div class="shop-page">
+  <div class="container py-4 py-lg-5">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4 fade-up">
+      <div>
+        <span class="admin-badge">Admin</span>
+        <h1 class="page-title">Return Management</h1>
+        <p class="page-subtitle">Approve requests, confirm pickups and issue refunds.</p>
+      </div>
+      <input class="search-input" type="search" placeholder="Search return no., order no. or customer"
+             [ngModel]="search()" (ngModelChange)="onSearch($event)" aria-label="Search returns" />
+    </div>
+
+    <div class="filter-chips fade-up" role="tablist">
+      @for (f of filters; track f.label) {
+        <button type="button" class="chip" role="tab" [class.active]="list().query.status === f.value"
+                [attr.aria-selected]="list().query.status === f.value" (click)="setFilter(f.value)">
+          {{ f.label }}
+        </button>
+      }
+    </div>
+
+    @if (list().loading && !list().page) {
+      <div class="loading-state"><div class="spinner-border" role="status"></div></div>
+    } @else if (list().error) {
+      <div class="alert-error">{{ list().error }}</div>
+    } @else if (list().page; as page) {
+      @if (page.items.length === 0) {
+        <div class="card-surface scale-in"><div class="empty-state"><p class="empty-title">Nothing in this queue</p><p class="empty-text">All caught up.</p></div></div>
+      } @else {
+        <div class="return-list" [class.is-refreshing]="list().loading">
+          @for (r of page.items; track r.id) {
+            <article class="card-surface return-card stagger-item" [style.--i]="$index">
+              <header class="return-head">
+                <div>
+                  <span class="mono">{{ r.returnNumber }}</span>
+                  <span class="sub"> · order {{ r.orderNumber }} · {{ r.createdOn | date:'d MMM, h:mm a' }}</span>
+                </div>
+                <span class="status" [attr.data-status]="r.status">{{ statusText(r.status) }}</span>
+              </header>
+
+              <div class="return-body">
+                <div class="items">
+                  @for (item of r.items; track item.orderItemId) {
+                    <div class="item">
+                      <div class="thumb"><app-product-image [src]="item.imageUrl" [name]="item.productName" [compact]="true"></app-product-image></div>
+                      <div>
+                        <div class="strong">{{ item.productName }}</div>
+                        <div class="sub">{{ item.quantity }} × {{ item.unitPrice | currency:'INR':'symbol':'1.0-0' }}</div>
+                      </div>
+                    </div>
+                  }
+                </div>
+
+                <dl class="facts">
+                  <dt>Reason</dt>
+                  <dd>{{ reasonLabel(r.reason) }}@if (r.comments) {<span class="comment">“{{ r.comments }}”</span>}</dd>
+                  <dt>Customer</dt>
+                  <dd>{{ r.pickupAddress?.fullName }} · {{ r.pickupAddress?.city }} {{ r.pickupAddress?.postalCode }}</dd>
+                  <dt>Refund</dt>
+                  <dd><strong>{{ r.refundAmount | currency:'INR':'symbol':'1.2-2' }}</strong> → {{ r.refundDestination }}</dd>
+                  @if (r.refundReference) {
+                    <dt>Refund ID</dt>
+                    <dd class="mono-sm">{{ r.refundReference }}</dd>
+                  }
+                  @if (r.rejectionReason) {
+                    <dt>Rejected</dt>
+                    <dd>{{ r.rejectionReason }}</dd>
+                  }
+                </dl>
+              </div>
+
+              @if (r.refundFailureReason && r.status === 'PickedUp') {
+                <div class="alert-error refund-fail" animate.enter="shake">Refund failed: {{ r.refundFailureReason }}</div>
+              }
+
+              @if (rejectingId() === r.id) {
+                <div class="reject-box" animate.enter="slide-down">
+                  <textarea rows="2" maxlength="300" placeholder="Reason shown to the customer (e.g. item shows signs of use)"
+                            [ngModel]="rejectReason()" (ngModelChange)="rejectReason.set($event)"></textarea>
+                  <div class="actions">
+                    <button type="button" class="btn-secondary-custom" (click)="rejectingId.set(null)">Back</button>
+                    <button type="button" class="btn-step danger" (click)="confirmReject(r)" [disabled]="rejectReason().trim().length < 5">Reject return</button>
+                  </div>
+                </div>
+              } @else {
+                <footer class="actions">
+                  @switch (r.status) {
+                    @case ('Requested') {
+                      <button type="button" class="btn-step danger" (click)="startReject(r)" [disabled]="isBusy(r.id)">Reject</button>
+                      <button type="button" class="btn-step" (click)="act(r, 'approve')" [disabled]="isBusy(r.id)">
+                        @if (isBusy(r.id)) { <span class="spinner-border spinner-border-sm"></span> }
+                        Approve &amp; schedule pickup
+                      </button>
+                    }
+                    @case ('Approved') {
+                      <button type="button" class="btn-step danger" (click)="startReject(r)" [disabled]="isBusy(r.id)">Reject</button>
+                      <button type="button" class="btn-step success" (click)="act(r, 'complete-pickup')" [disabled]="isBusy(r.id)">
+                        @if (isBusy(r.id)) { <span class="spinner-border spinner-border-sm"></span> }
+                        Mark picked up &amp; refund
+                      </button>
+                    }
+                    @case ('PickedUp') {
+                      <button type="button" class="btn-step success" (click)="act(r, 'retry-refund')" [disabled]="isBusy(r.id)">
+                        @if (isBusy(r.id)) { <span class="spinner-border spinner-border-sm"></span> }
+                        Retry refund
+                      </button>
+                    }
+                    @default {
+                      <span class="sub">No action needed</span>
+                    }
+                  }
+                </footer>
+              }
+            </article>
+          }
+        </div>
+
+        <div class="pager">
+          <span class="sub">Page {{ page.pageNumber }} of {{ page.totalPages || 1 }} · {{ page.totalCount }} returns</span>
+          <div class="pager-buttons">
+            <button type="button" class="btn-secondary-custom" (click)="goToPage(page.pageNumber - 1)" [disabled]="page.pageNumber <= 1">Previous</button>
+            <button type="button" class="btn-secondary-custom" (click)="goToPage(page.pageNumber + 1)" [disabled]="page.pageNumber >= page.totalPages">Next</button>
+          </div>
+        </div>
+      }
+    }
+  </div>
+</div>
