@@ -11,7 +11,7 @@ import { PaymentInput, PaymentMethod } from '../../models/payment';
 })
 export class OrderService {
   private http = inject(HttpClient);
-  private apiUrl = `${environment.apiUrl}/orders`;
+  private apiUrl = `${environment.orderUrl}/orders`;
 
   getMyOrders(): Observable<Order[]> {
     return this.http.get<ApiResponse<Order[]>>(this.apiUrl).pipe(map((response) => response.data));
