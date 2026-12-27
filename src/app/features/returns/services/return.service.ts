@@ -8,7 +8,7 @@ import { CreateReturnInput, ReturnRequest } from '../../models/return';
 @Injectable({ providedIn: 'root' })
 export class ReturnService {
   private http = inject(HttpClient);
-  private apiUrl = `${environment.apiUrl}/returns`;
+  private apiUrl = `${environment.orderUrl}/returns`;
 
   getMyReturns(): Observable<ReturnRequest[]> {
     return this.http.get<ApiResponse<ReturnRequest[]>>(this.apiUrl).pipe(map((r) => r.data));

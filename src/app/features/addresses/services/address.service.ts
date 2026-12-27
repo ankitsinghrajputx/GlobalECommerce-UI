@@ -10,7 +10,7 @@ import { Address, AddressInput } from '../../models/address';
 })
 export class AddressService {
   private http = inject(HttpClient);
-  private apiUrl = `${environment.apiUrl}/addresses`;
+  private apiUrl = `${environment.orderUrl}/addresses`;
 
   getMyAddresses(): Observable<Address[]> {
     return this.http.get<ApiResponse<Address[]>>(this.apiUrl).pipe(map((r) => r.data));

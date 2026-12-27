@@ -22,7 +22,7 @@ export interface StoredSession {
   providedIn: 'root',
 })
 export class AuthService {
-  private apiUrl = `${environment.authApiUrl}/auth`;
+  private apiUrl = `${environment.authUrl}/auth`;
 
   /** Coordinates concurrent 401s during a token refresh so only one refresh call is in flight. */
   isRefreshing = false;

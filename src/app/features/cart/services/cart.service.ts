@@ -10,7 +10,7 @@ import { Cart } from '../../models/cart';
 })
 export class CartService {
   private http = inject(HttpClient);
-  private apiUrl = `${environment.apiUrl}/cart`;
+  private apiUrl = `${environment.orderUrl}/cart`;
 
   getCart(): Observable<Cart> {
     return this.http.get<ApiResponse<Cart>>(this.apiUrl).pipe(map((response) => response.data));

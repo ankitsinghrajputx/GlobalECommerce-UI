@@ -20,7 +20,7 @@ export interface AdminListQuery {
 @Injectable({ providedIn: 'root' })
 export class AdminService {
   private http = inject(HttpClient);
-  private apiUrl = `${environment.apiUrl}/admin`;
+  private apiUrl = `${environment.orderUrl}/admin`;
 
   getOrders(query: AdminListQuery): Observable<PagedResult<Order>> {
     return this.http

@@ -11,7 +11,7 @@ import { Product } from '../../models/product';
 })
 export class ProductService {
 
-   private apiUrl = `${environment.apiUrl}/products`;
+   private apiUrl = `${environment.productUrl}/products`;
 
   constructor(private http: HttpClient) {}
 
